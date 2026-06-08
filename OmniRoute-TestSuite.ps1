@@ -387,14 +387,14 @@ function New-RequestBody {
             } | ConvertTo-Json -Depth 20
         }
 
-        "responses" {
-            return @{
-                model = $Model
-                input = "Reply with only: ok"
-                stream = $false
-                max_output_tokens = 8
-            } | ConvertTo-Json -Depth 20
-        }
+        # "responses" {
+        #     return @{
+        #         model = $Model
+        #         input = "Reply with only: ok"
+        #         stream = $false
+        #         max_output_tokens = 8
+        #     } | ConvertTo-Json -Depth 20
+        # }
 
         "completions" {
             return @{
