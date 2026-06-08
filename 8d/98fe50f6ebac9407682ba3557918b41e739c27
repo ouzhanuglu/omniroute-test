@@ -1,0 +1,27 @@
+Test-OmniRouteEval.ps1
+  s_788efbcdf4363f::t_b9f5ab98d9cd24 206-209
+  s_788efbcdf4363f::t_ef33f8e252c504 177-179
+  s_788efbcdf4363f::t_bb507af6d24ec9 287
+  s_788efbcdf4363f::t_e5be3c25eaee94 77-79
+  s_788efbcdf4363f::t_57a4cfa6bda168 272-283
+  s_788efbcdf4363f::t_e9ae6cd199aeaf 222-224
+  s_788efbcdf4363f::t_d85c5a028e7eab 252-262
+  s_788efbcdf4363f::t_ed2d3e0b465474 299
+  s_788efbcdf4363f::t_6f02e4b945f214 54-57,63-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.3",
+  "base_commit_sha": "8d98fe50f6ebac9407682ba3557918b41e739c27",
+  "prompts": {},
+  "sessions": {
+    "s_788efbcdf4363f": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "7a0c5734-8329-45b4-8d19-9ad63456e43e",
+        "model": "gpt-5-mini"
+      },
+      "human_author": "Oğuzhan Üglü <ouzhanuglu@users.noreply.github.com>"
+    }
+  }
+}
