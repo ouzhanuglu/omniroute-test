@@ -51,11 +51,18 @@ function Invoke-ChatCompletion {
             }
         }
 
+        $promptTokens = $response.usage.prompt_tokens
+        $completionTokens = $response.usage.completion_tokens
+        $totalTokens = $response.usage.total_tokens
+
         return [PSCustomObject]@{
             Success = $true
             LatencyMs = [math]::Round($sw.Elapsed.TotalMilliseconds, 2)
             Content = $content
             Error = $null
+            PromptTokens = $promptTokens
+            CompletionTokens = $completionTokens
+            TotalTokens = $totalTokens
             Raw = $response
         }
     }
@@ -67,6 +74,9 @@ function Invoke-ChatCompletion {
             LatencyMs = [math]::Round($sw.Elapsed.TotalMilliseconds, 2)
             Content = ""
             Error = $_.Exception.Message
+            PromptTokens = $null
+            CompletionTokens = $null
+            TotalTokens = $null
             Raw = $null
         }
     }
@@ -164,6 +174,9 @@ foreach ($case in $suite.cases) {
             Strategy = $case.expected.strategy
             Expected = $case.expected.value
             LatencyMs = $result.LatencyMs
+            PromptTokens = $result.PromptTokens
+            CompletionTokens = $result.CompletionTokens
+            TotalTokens = $result.TotalTokens
             Error = $result.Error
             Response = ""
         }
@@ -190,6 +203,10 @@ foreach ($case in $suite.cases) {
         Write-Host "Expected [$($case.expected.strategy)]: $($case.expected.value)" -ForegroundColor Yellow
     }
 
+    if ($result.TotalTokens -ne $null) {
+        Write-Host "Tokens: $($result.PromptTokens) prompt + $($result.CompletionTokens) completion = $($result.TotalTokens) total" -ForegroundColor DarkGray
+    }
+
     if ($ShowResponses -or -not $passed) {
         Write-Host "Response:" -ForegroundColor DarkGray
         Write-Host $result.Content
@@ -202,6 +219,9 @@ foreach ($case in $suite.cases) {
         Strategy = $case.expected.strategy
         Expected = $case.expected.value
         LatencyMs = $result.LatencyMs
+        PromptTokens = $result.PromptTokens
+        CompletionTokens = $result.CompletionTokens
+        TotalTokens = $result.TotalTokens
         Error = $result.Error
         Response = $result.Content
     }
@@ -229,6 +249,17 @@ else {
     $maxLatency = $null
 }
 
+$tokenResults = $results | Where-Object { $_.TotalTokens -ne $null }
+$totalTokens = 0
+$totalPromptTokens = 0
+$totalCompletionTokens = 0
+
+foreach ($result in $tokenResults) {
+    if ($result.TotalTokens -ne $null) { $totalTokens += $result.TotalTokens }
+    if ($result.PromptTokens -ne $null) { $totalPromptTokens += $result.PromptTokens }
+    if ($result.CompletionTokens -ne $null) { $totalCompletionTokens += $result.CompletionTokens }
+}
+
 Write-Host "Total      : $total"
 Write-Host "Passed     : $passedCount" -ForegroundColor Green
 Write-Host "Failed     : $failedCount" -ForegroundColor $(if ($failedCount -eq 0) { "Green" } else { "Red" })
@@ -238,10 +269,22 @@ Write-Host "Avg Latency: $avgLatency ms"
 Write-Host "Min Latency: $minLatency ms"
 Write-Host "Max Latency: $maxLatency ms"
 
+if ($totalTokens -gt 0) {
+    Write-Host ""
+    Write-Host "Token Usage:"
+    Write-Host "  Prompt Tokens    : $totalPromptTokens"
+    Write-Host "  Completion Tokens: $totalCompletionTokens"
+    Write-Host "  Total Tokens     : $totalTokens"
+    if ($passedCount -gt 0) {
+        $avgTokensPerTest = [math]::Round($totalTokens / $passedCount, 2)
+        Write-Host "  Avg per Test     : $avgTokensPerTest"
+    }
+}
+
 Write-Section "Result Table"
 
 $results |
-    Select-Object Name, Model, Passed, LatencyMs, Strategy, Expected |
+    Select-Object Name, Model, Passed, LatencyMs, PromptTokens, CompletionTokens, TotalTokens, Strategy, Expected |
     Format-Table -AutoSize
 
 if ($failedCount -gt 0) {
@@ -253,6 +296,7 @@ if ($failedCount -gt 0) {
             Write-Host ""
             Write-Host $_.Name -ForegroundColor Red
             Write-Host "Expected [$($_.Strategy)]: $($_.Expected)" -ForegroundColor Yellow
+            Write-Host "Latency: $($_.LatencyMs) ms | Tokens: $($_.TotalTokens)" -ForegroundColor DarkGray
 
             if ($_.Error) {
                 Write-Host "Error: $($_.Error)" -ForegroundColor DarkGray
